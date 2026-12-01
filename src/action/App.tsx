@@ -5,6 +5,7 @@ import { InitiativeHeader } from "../components/InitiativeHeader";
 import { InitiativeTracker } from "../classicInitiative/InitiativeTracker";
 import {
   readBooleanFromMetadata,
+  SR_MODE_ENABLED_METADATA_ID,
   ZIPPER_INITIATIVE_ENABLED_METADATA_ID,
 } from "../helpers/metadataHelpers";
 import { ZipperInitiative } from "../zipperInitiative/ZipperInitiative";
@@ -21,6 +22,7 @@ const removeIcon = new URL(
 export function App() {
   const [sceneReady, setSceneReady] = useState(false);
   const [zipperInitiativeEnabled, setZipperInitiativeEnabled] = useState(false);
+  const [srModeEnabled, setSrModeEnabled] = useState(true);
   const [role, setRole] = useState<"GM" | "PLAYER">("PLAYER");
 
   const theme = useTheme();
@@ -47,6 +49,13 @@ export function App() {
           roomMetadata,
           ZIPPER_INITIATIVE_ENABLED_METADATA_ID,
           zipperInitiativeEnabled,
+        ),
+      );
+      setSrModeEnabled(
+        readBooleanFromMetadata(
+          roomMetadata,
+          SR_MODE_ENABLED_METADATA_ID,
+          srModeEnabled,
         ),
       );
     };
@@ -117,11 +126,26 @@ export function App() {
   // Show a basic header when the scene isn't ready
   if (!sceneReady) {
     return (
-      <InitiativeHeader subtitle="Open a scene to use the initiative tracker" />
+      <InitiativeHeader
+        displayMode={srModeEnabled ? "sr" : "initiative"}
+        subtitle="Open a scene to use the initiative tracker"
+      />
     );
   }
 
-  if (zipperInitiativeEnabled) return <ZipperInitiative role={role} />;
+  if (zipperInitiativeEnabled) {
+    return (
+      <ZipperInitiative
+        role={role}
+        displayMode={srModeEnabled ? "sr" : "initiative"}
+      />
+    );
+  }
 
-  return <InitiativeTracker role={role} />;
+  return (
+    <InitiativeTracker
+      role={role}
+      displayMode={srModeEnabled ? "sr" : "initiative"}
+    />
+  );
 }

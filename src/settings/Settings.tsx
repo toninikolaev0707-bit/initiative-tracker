@@ -7,6 +7,7 @@ import {
   DISABLE_NOTIFICATION_METADATA_ID,
   DISPLAY_ROUND_METADATA_ID,
   SELECT_ACTIVE_ITEM_METADATA_ID,
+  SR_MODE_ENABLED_METADATA_ID,
   SORT_ASCENDING_METADATA_ID,
   ZIPPER_INITIATIVE_ENABLED_METADATA_ID,
   readBooleanFromMetadata,
@@ -27,6 +28,7 @@ export default function Settings(): JSX.Element {
   // General settings
   const [selectActiveItem, setSelectActiveItem] = useState(0);
   const [zipperInitiativeEnabled, setZipperInitiativeEnabled] = useState(false);
+  const [srModeEnabled, setSrModeEnabled] = useState(true);
 
   // Classic Initiative Settings
   const [sortAscending, setSortAscending] = useState(false);
@@ -67,6 +69,13 @@ export default function Settings(): JSX.Element {
           roomMetadata,
           DISABLE_NOTIFICATION_METADATA_ID,
           disableNotifications,
+        ),
+      );
+      setSrModeEnabled(
+        readBooleanFromMetadata(
+          roomMetadata,
+          SR_MODE_ENABLED_METADATA_ID,
+          srModeEnabled,
         ),
       );
       setZipperInitiativeEnabled(
@@ -165,6 +174,31 @@ export default function Settings(): JSX.Element {
                       <MenuItem value="0">None</MenuItem>
                       <MenuItem value="1">Select</MenuItem>
                       <MenuItem value="2">Label</MenuItem>
+                    </Select>
+                  </div>
+                }
+              />
+
+              <SettingsRow
+                label="Tracker Mode"
+                description="Choose whether the tracker displays SR or initiative"
+                action={
+                  <div className="flex min-w-28 justify-end">
+                    <Select
+                      color="secondary"
+                      value={srModeEnabled.toString()}
+                      onChange={(e) => {
+                        const newSrModeEnabled = e.target.value === "true";
+                        setSrModeEnabled(newSrModeEnabled);
+                        OBR.room.setMetadata({
+                          [getPluginId(SR_MODE_ENABLED_METADATA_ID)]:
+                            newSrModeEnabled,
+                        });
+                      }}
+                      sx={{ height: 40, borderRadius: "6px" }}
+                    >
+                      <MenuItem value="true">СР</MenuItem>
+                      <MenuItem value="false">Инициатива</MenuItem>
                     </Select>
                   </div>
                 }

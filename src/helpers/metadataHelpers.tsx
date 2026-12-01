@@ -11,6 +11,7 @@ export const ADVANCED_CONTROLS_METADATA_ID = "advancedControls";
 export const DISPLAY_ROUND_METADATA_ID = "displayRound";
 export const DISABLE_NOTIFICATION_METADATA_ID = "disableNotifications";
 export const ZIPPER_INITIATIVE_ENABLED_METADATA_ID = "zipperEnabled";
+export const SR_MODE_ENABLED_METADATA_ID = "srModeEnabled";
 export const SELECT_ACTIVE_ITEM_METADATA_ID = "selectActive";
 
 export function readBooleanFromMetadata(

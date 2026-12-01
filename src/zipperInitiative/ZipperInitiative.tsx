@@ -50,7 +50,13 @@ import HeightMonitor from "../components/HeightMonitor";
 import { RoundControl } from "../components/RoundControl";
 import { broadcastRoundChangeEventMessage } from "../helpers/broadcastRoundImplementation";
 
-export function ZipperInitiative({ role }: { role: "PLAYER" | "GM" }) {
+export function ZipperInitiative({
+  role,
+  displayMode,
+}: {
+  role: "PLAYER" | "GM";
+  displayMode: "sr" | "initiative";
+}) {
   const [initiativeItems, setInitiativeItems] = useState<InitiativeItem[]>([]);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [listHeight, setListHeight] = useState(0);
@@ -64,6 +70,10 @@ export function ZipperInitiative({ role }: { role: "PLAYER" | "GM" }) {
   const [editMode, setEditMode] = useState(false);
 
   const selection = useSelection();
+
+  useEffect(() => {
+    if (displayMode !== "sr") setRulesOpen(false);
+  }, [displayMode]);
 
   useEffect(() => {
     const handleSceneMetadataChange = (sceneMetadata: Metadata) => {
@@ -383,7 +393,8 @@ export function ZipperInitiative({ role }: { role: "PLAYER" | "GM" }) {
       <SortableContext items={sortableItems}>
         <Stack height="100vh">
           <InitiativeHeader
-            onRulesOpenChange={setRulesOpen}
+            displayMode={displayMode}
+            onRulesOpenChange={displayMode === "sr" ? setRulesOpen : undefined}
             action={
               <>
                 {role === "GM" && <SettingsButton></SettingsButton>}

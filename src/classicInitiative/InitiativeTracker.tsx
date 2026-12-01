@@ -49,7 +49,13 @@ function isMetadata(
   );
 }
 
-export function InitiativeTracker({ role }: { role: "PLAYER" | "GM" }) {
+export function InitiativeTracker({
+  role,
+  displayMode,
+}: {
+  role: "PLAYER" | "GM";
+  displayMode: "sr" | "initiative";
+}) {
   // General settings
   const [selectActiveItem, setSelectActiveItem] = useState(0);
 
@@ -66,6 +72,10 @@ export function InitiativeTracker({ role }: { role: "PLAYER" | "GM" }) {
   const [roundCount, setRoundCount] = useState(1);
 
   const selection = useSelection();
+
+  useEffect(() => {
+    if (displayMode !== "sr") setRulesOpen(false);
+  }, [displayMode]);
 
   useEffect(() => {
     const handleSceneMetadataChange = (sceneMetadata: Metadata) => {
@@ -298,7 +308,8 @@ export function InitiativeTracker({ role }: { role: "PLAYER" | "GM" }) {
   return (
     <Stack height="100vh">
       <InitiativeHeader
-        onRulesOpenChange={setRulesOpen}
+        displayMode={displayMode}
+        onRulesOpenChange={displayMode === "sr" ? setRulesOpen : undefined}
         subtitle={
           initiativeItems.length === 0
             ? "Select a character to start initiative"

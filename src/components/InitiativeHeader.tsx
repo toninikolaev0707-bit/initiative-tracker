@@ -42,10 +42,12 @@ export function InitiativeHeader({
   subtitle,
   action,
   onRulesOpenChange,
+  displayMode = "sr",
 }: {
   subtitle?: string;
   action?: React.ReactNode;
   onRulesOpenChange?: (open: boolean) => void;
+  displayMode?: "sr" | "initiative";
 }) {
   const [rulesOpen, setRulesOpen] = useState(false);
 
@@ -58,10 +60,10 @@ export function InitiativeHeader({
   return (
     <Box sx={{ width: "100%", flexShrink: 0 }}>
       <CardHeader
-        title="Счётчик СР"
+        title={displayMode === "sr" ? "Счётчик СР" : "Инициатива"}
         action={
           <Box sx={{ display: "flex", alignItems: "center" }}>
-            {onRulesOpenChange && (
+            {displayMode === "sr" && onRulesOpenChange && (
               <IconButton
                 size="small"
                 aria-label="Показать правила СР"
@@ -91,7 +93,8 @@ export function InitiativeHeader({
       />
       <Divider variant="middle" />
 
-      <Collapse in={rulesOpen} timeout={240} unmountOnExit>
+      {displayMode === "sr" && (
+        <Collapse in={rulesOpen} timeout={240} unmountOnExit>
         <Box
           id="sr-rules-summary"
           role="region"
@@ -150,7 +153,8 @@ export function InitiativeHeader({
             При натуральной 20 на атаке, проверка на уворот происходит с помехой.
           </Typography>
         </Box>
-      </Collapse>
+        </Collapse>
+      )}
 
       {subtitle && (
         <Typography
