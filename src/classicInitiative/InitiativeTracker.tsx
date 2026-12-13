@@ -323,10 +323,28 @@ export function InitiativeTracker({
         action={
           <>
             {role === "GM" && <>
-              <IconButton aria-label={hideInitiativeFromPlayers ? "Show initiative to players" : "Hide initiative from players"} title={hideInitiativeFromPlayers ? "Show initiative to players" : "Hide initiative from players"} onClick={() => {
+              <IconButton aria-label={hideInitiativeFromPlayers ? "Show initiative to players" : "Hide initiative from players"} title={hideInitiativeFromPlayers ? "Show initiative to players" : "Hide initiative from players"} onClick={async () => {
                 const next = !hideInitiativeFromPlayers;
-                setHideInitiativeFromPlayers(next);
-                OBR.room.setMetadata({ [getPluginId(HIDE_INITIATIVE_FROM_PLAYERS_METADATA_ID)]: next });
+                try {
+                  // Room metadata is the shared source of truth for every client.
+                  await OBR.room.setMetadata({
+                    [getPluginId(HIDE_INITIATIVE_FROM_PLAYERS_METADATA_ID)]: next,
+                  });
+                  const sharedMetadata = await OBR.room.getMetadata();
+                  setHideInitiativeFromPlayers(
+                    readBooleanFromMetadata(
+                      sharedMetadata,
+                      HIDE_INITIATIVE_FROM_PLAYERS_METADATA_ID,
+                      next,
+                    ),
+                  );
+                } catch (error) {
+                  console.error("Failed to update shared initiative visibility", error);
+                  OBR.notification.show(
+                    "Could not sync initiative visibility to the room",
+                    "ERROR",
+                  );
+                }
               }}>
                 {hideInitiativeFromPlayers ? <VisibilityOffRoundedIcon /> : <VisibilityRoundedIcon />}
               </IconButton>
