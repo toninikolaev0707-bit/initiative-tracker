@@ -13,6 +13,7 @@ export const DISABLE_NOTIFICATION_METADATA_ID = "disableNotifications";
 export const ZIPPER_INITIATIVE_ENABLED_METADATA_ID = "zipperEnabled";
 export const SR_MODE_ENABLED_METADATA_ID = "srModeEnabled";
 export const SELECT_ACTIVE_ITEM_METADATA_ID = "selectActive";
+export const HIDE_INITIATIVE_FROM_PLAYERS_METADATA_ID = "hideInitiativeFromPlayers";
 
 export function readBooleanFromMetadata(
   metadata: Metadata,

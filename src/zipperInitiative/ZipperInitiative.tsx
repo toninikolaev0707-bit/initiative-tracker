@@ -7,6 +7,8 @@ import Box from "@mui/material/Box";
 
 import LoopRoundedIcon from "@mui/icons-material/LoopRounded";
 
+import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
+import VisibilityOffRoundedIcon from "@mui/icons-material/VisibilityOffRounded";
 import OBR, { isImage, Item, Metadata } from "@owlbear-rodeo/sdk";
 
 import { InitiativeItem } from "../components/InitiativeItem";
@@ -16,6 +18,7 @@ import { InitiativeHeader, NORMAL_POPOVER_WIDTH, RULES_POPOVER_WIDTH, RULES_EXTR
 import { Divider, Typography } from "@mui/material";
 import {
   DISABLE_NOTIFICATION_METADATA_ID,
+  HIDE_INITIATIVE_FROM_PLAYERS_METADATA_ID,
   DISPLAY_ROUND_METADATA_ID,
   PREVIOUS_STACK_METADATA_ID,
   readBooleanFromMetadata,
@@ -58,6 +61,7 @@ export function ZipperInitiative({
   displayMode: "sr" | "initiative";
 }) {
   const [initiativeItems, setInitiativeItems] = useState<InitiativeItem[]>([]);
+  const [hideInitiativeFromPlayers, setHideInitiativeFromPlayers] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [listHeight, setListHeight] = useState(0);
   const [previousStack, setPreviousStack] = useState<string[]>([]);
@@ -94,6 +98,7 @@ export function ZipperInitiative({
 
   useEffect(() => {
     const handleRoomMetadataChange = (roomMetadata: Metadata) => {
+      setHideInitiativeFromPlayers(readBooleanFromMetadata(roomMetadata, HIDE_INITIATIVE_FROM_PLAYERS_METADATA_ID, false));
       setDisplayRound(
         readBooleanFromMetadata(
           roomMetadata,
@@ -105,6 +110,7 @@ export function ZipperInitiative({
         readBooleanFromMetadata(
           roomMetadata,
           DISABLE_NOTIFICATION_METADATA_ID,
+  HIDE_INITIATIVE_FROM_PLAYERS_METADATA_ID,
           disableNotifications,
         ),
       );
@@ -397,7 +403,16 @@ export function ZipperInitiative({
             onRulesOpenChange={displayMode === "sr" ? setRulesOpen : undefined}
             action={
               <>
-                {role === "GM" && <SettingsButton></SettingsButton>}
+                {role === "GM" && <>
+              <IconButton aria-label={hideInitiativeFromPlayers ? "Show initiative to players" : "Hide initiative from players"} title={hideInitiativeFromPlayers ? "Show initiative to players" : "Hide initiative from players"} onClick={() => {
+                const next = !hideInitiativeFromPlayers;
+                setHideInitiativeFromPlayers(next);
+                OBR.room.setMetadata({ [getPluginId(HIDE_INITIATIVE_FROM_PLAYERS_METADATA_ID)]: next });
+              }}>
+                {hideInitiativeFromPlayers ? <VisibilityOffRoundedIcon /> : <VisibilityRoundedIcon />}
+              </IconButton>
+              <SettingsButton></SettingsButton>
+            </>}
 
                 {editMode ? (
                   <IconButton onClick={() => setEditMode(false)}>
@@ -420,7 +435,7 @@ export function ZipperInitiative({
             }
           />
 
-          <Box sx={{ overflowY: "auto", overflowX: "clip" }}>
+          {(!hideInitiativeFromPlayers || role === "GM") && <Box sx={{ overflowY: "auto", overflowX: "clip" }}>
             <HeightMonitor
               onChange={setListHeight}
             >
@@ -495,7 +510,8 @@ export function ZipperInitiative({
               />
             </HeightMonitor>
           </Box>
-          {displayRound && (
+          }
+          {(!hideInitiativeFromPlayers || role === "GM") && displayRound && (
             <div className="grid place-items-center py-2">
               <RoundControl
                 roundCount={roundCount}

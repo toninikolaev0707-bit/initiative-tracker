@@ -8,6 +8,8 @@ import Box from "@mui/material/Box";
 import SkipPreviousRoundedIcon from "@mui/icons-material/SkipPreviousRounded";
 import SkipNextRounded from "@mui/icons-material/SkipNextRounded";
 
+import VisibilityRoundedIcon from "@mui/icons-material/VisibilityRounded";
+import VisibilityOffRoundedIcon from "@mui/icons-material/VisibilityOffRounded";
 import OBR, { isImage, Item, Metadata } from "@owlbear-rodeo/sdk";
 
 import { InitiativeItem } from "../components/InitiativeItem";
@@ -21,6 +23,7 @@ import { Icon, useTheme } from "@mui/material";
 import {
   ADVANCED_CONTROLS_METADATA_ID,
   DISABLE_NOTIFICATION_METADATA_ID,
+  HIDE_INITIATIVE_FROM_PLAYERS_METADATA_ID,
   DISPLAY_ROUND_METADATA_ID,
   readBooleanFromMetadata,
   readNumberFromMetadata,
@@ -67,6 +70,7 @@ export function InitiativeTracker({
 
   // Initiative
   const [initiativeItems, setInitiativeItems] = useState<InitiativeItem[]>([]);
+  const [hideInitiativeFromPlayers, setHideInitiativeFromPlayers] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [listHeight, setListHeight] = useState(0);
   const [roundCount, setRoundCount] = useState(1);
@@ -93,6 +97,7 @@ export function InitiativeTracker({
 
   useEffect(() => {
     const handleRoomMetadataChange = (roomMetadata: Metadata) => {
+      setHideInitiativeFromPlayers(readBooleanFromMetadata(roomMetadata, HIDE_INITIATIVE_FROM_PLAYERS_METADATA_ID, false));
       setSortAscending(
         readBooleanFromMetadata(
           roomMetadata,
@@ -118,6 +123,7 @@ export function InitiativeTracker({
         readBooleanFromMetadata(
           roomMetadata,
           DISABLE_NOTIFICATION_METADATA_ID,
+  HIDE_INITIATIVE_FROM_PLAYERS_METADATA_ID,
           disableNotifications,
         ),
       );
@@ -317,7 +323,16 @@ export function InitiativeTracker({
         }
         action={
           <>
-            {role === "GM" && <SettingsButton></SettingsButton>}
+            {role === "GM" && <>
+              <IconButton aria-label={hideInitiativeFromPlayers ? "Show initiative to players" : "Hide initiative from players"} title={hideInitiativeFromPlayers ? "Show initiative to players" : "Hide initiative from players"} onClick={() => {
+                const next = !hideInitiativeFromPlayers;
+                setHideInitiativeFromPlayers(next);
+                OBR.room.setMetadata({ [getPluginId(HIDE_INITIATIVE_FROM_PLAYERS_METADATA_ID)]: next });
+              }}>
+                {hideInitiativeFromPlayers ? <VisibilityOffRoundedIcon /> : <VisibilityRoundedIcon />}
+              </IconButton>
+              <SettingsButton></SettingsButton>
+            </>}
             <IconButton onClick={handleSortClick}>
               <Icon>
                 {sortAscending ? (
@@ -342,7 +357,7 @@ export function InitiativeTracker({
         }
       />
 
-      <Box sx={{ overflowY: "auto" }}>
+      {(!hideInitiativeFromPlayers || role === "GM") && <Box sx={{ overflowY: "auto" }}>
         <HeightMonitor
           onChange={setListHeight}
         >
@@ -361,9 +376,9 @@ export function InitiativeTracker({
             ))}
           </List>
         </HeightMonitor>
-      </Box>
+      </Box>}
 
-      {advancedControls && (
+      {(!hideInitiativeFromPlayers || role === "GM") && advancedControls && (
         <Box
           sx={{
             p: 1,
