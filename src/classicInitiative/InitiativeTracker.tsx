@@ -123,7 +123,6 @@ export function InitiativeTracker({
         readBooleanFromMetadata(
           roomMetadata,
           DISABLE_NOTIFICATION_METADATA_ID,
-  HIDE_INITIATIVE_FROM_PLAYERS_METADATA_ID,
           disableNotifications,
         ),
       );
